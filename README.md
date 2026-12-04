@@ -10,7 +10,7 @@ hora ("use a mão esquerda", "120 ms adiantado") e diagnostica sua execução no
 <sub>Modo demonstração: o robô do app tocando sozinho (sem webcam). Versão em vídeo:
 [docs/img/tocaar.mp4](docs/img/tocaar.mp4).</sub>
 
-**▶ Experimente no navegador:** `https://<usuário>.github.io/<repositório>/`
+**▶ Experimente no navegador:** [luizfbarbosa.github.io/TocaAR](https://luizfbarbosa.github.io/TocaAR/)
 (Chrome ou Edge, permita a câmera; também funciona só com clique/teclado).
 
 ## Destaques
