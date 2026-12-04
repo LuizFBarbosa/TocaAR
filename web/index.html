@@ -24,10 +24,28 @@
   #status{min-height:26px;color:#FFC247;font-weight:700;margin-top:18px}
   .small{font-size:14px;color:#7E78A8;margin-top:22px}
   .legend{display:flex;gap:18px;justify-content:center;font-size:15px;color:#A9A3D1}
+  /* ---- só no celular (classe .mobile no <html>, definida por js/device.js) ---- */
+  .only-mobile,#rotate{display:none}
+  .mobile .only-mobile{display:block}
+  .mobile .only-desktop{display:none}
+  #rotate{position:fixed;inset:0;z-index:5;place-items:center;text-align:center;padding:28px;background:rgba(7,6,15,.96)}
+  #rotate .phone{width:58px;height:96px;border:4px solid #29D3FF;border-radius:12px;margin:0 auto 22px;animation:turn 2.2s ease-in-out infinite}
+  @keyframes turn{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg);border-color:#FF3D9A}}
+  #rotate h2{margin:0 0 10px;font-size:26px}
+  #rotate button{margin-top:18px;font-size:15px;min-height:44px}
+  @media (orientation:portrait){ html.mobile:not(.rotate-ok) #rotate{display:grid} }
   .legend b{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 </style>
 </head>
 <body>
+<div id="rotate" role="dialog" aria-live="polite">
+  <div>
+    <div class="phone" aria-hidden="true"></div>
+    <h2>Gire o celular</h2>
+    <p>O TocaAR funciona com o celular na <b>horizontal</b>, apoiado a uns 1 m de você, com as duas mãos aparecendo na câmera da frente.</p>
+    <button id="rotate-skip" type="button">Continuar assim mesmo</button>
+  </div>
+</div>
 <div id="stage"><canvas id="c" width="1280" height="720" aria-label="TocaAR"></canvas></div>
 <div id="start">
   <div class="box">
@@ -39,11 +57,23 @@
       <button id="go-nocam" type="button">Sem câmera (toque/teclado)</button>
     </div>
     <div id="status" role="status"></div>
-    <p class="small">O vídeo é processado no seu próprio aparelho e não é enviado para nenhum servidor. Use Chrome ou Edge e boa iluminação de frente. F11 deixa em tela cheia.</p>
+    <p class="small only-desktop">O vídeo é processado no seu próprio aparelho e não é enviado para nenhum servidor. Use Chrome ou Edge e boa iluminação de frente. F11 deixa em tela cheia.</p>
+    <p class="small only-mobile">O vídeo é processado no próprio celular e não é enviado para nenhum servidor. Apoie o celular na horizontal (estante, tripé), a uns 1 m, com boa luz de frente. Prefira o alto-falante ou fone com fio: Bluetooth atrasa o som.</p>
   </div>
 </div>
 <script type="module">
   import { App } from "./js/app.js";
+  import { IS_MOBILE } from "./js/device.js";
+  if (IS_MOBILE) {
+    document.documentElement.classList.add("mobile");
+    document.getElementById("rotate-skip").addEventListener("click", () => document.documentElement.classList.add("rotate-ok"));
+  }
+  // celular: tela cheia + trava na horizontal (Android; no iPhone é ignorado sem erro)
+  async function mobileFullscreen() {
+    if (!IS_MOBILE) return;
+    try { await document.documentElement.requestFullscreen?.({ navigationUI: "hide" }); } catch {}
+    try { await screen.orientation?.lock?.("landscape"); } catch {}
+  }
   const canvas = document.getElementById("c"), start = document.getElementById("start"), status = document.getElementById("status");
   function fit() {
     const s = Math.min(innerWidth / 1280, innerHeight / 720);
@@ -53,6 +83,7 @@
   const autoplay = new URLSearchParams(location.search).has("auto");
   async function go(useCamera) {
     document.querySelectorAll("#start button").forEach((b) => (b.disabled = true));
+    mobileFullscreen();   // precisa vir direto do toque no botão
     try {
       const app = new App(canvas, { autoplay });
       window.tocaar = app;

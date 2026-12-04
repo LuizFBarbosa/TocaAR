@@ -2,6 +2,7 @@
 // Porte de tocaar/tracking.py. O vídeo é exibido espelhado (como um espelho);
 // o detector recebe o vídeo original, então "Left/Right" já é a mão real do usuário.
 import { W, H, MP_BASE, MODEL_LOCAL, MODEL_REMOTE } from "./config.js";
+import { IS_MOBILE } from "./device.js";
 
 export const TIPS = [4, 8, 12, 16, 20];
 const PALM = [0, 5, 9, 13, 17];
@@ -38,7 +39,9 @@ export class Camera {
     }
     let stream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      const video = { width: { ideal: 1280 }, height: { ideal: 720 } };
+      if (IS_MOBILE) video.facingMode = { ideal: "user" };   // celular: câmera da frente (selfie)
+      stream = await navigator.mediaDevices.getUserMedia({ video, audio: false });
     } catch (e) {
       if (e.name === "NotAllowedError" || e.name === "SecurityError") throw e;
       stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });   // 2ª tentativa, sem exigências
