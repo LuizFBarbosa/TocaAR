@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TocaAR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700;800;900&family=Red+Hat+Mono:wght@500;600&display=swap">
+<style>
+/* VOICE  everyday/learning, apresentado como produto: claro, confiante, didático
+   IDEA   a "folha de aula" de um instrumento: ver, ouvir, tocar, corrigir, avançar
+   PICTURE a tela real do app (aula de bongô) grande no hero; abaixo, a curva de velocidade que define um golpe
+   COLOUR Arcom Design System: verde-escuro #1F4033 em faixas, verde Arcom #007840, lima #BAE64F como acento
+   TYPE   Red Hat Display (títulos e texto) + Red Hat Mono (código e números técnicos)
+   LAYOUT hero verde com título no topo e tela grande + coluna de números; seções em coluna de 1120px, navegação em linha */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F6F6,#0E1A15);--surface:light-dark(#FFFFFF,#15261F);--surface2:light-dark(#EEF3EF,#1B3128);
+--line:light-dark(#E6E7E8,#26402F);--ink:light-dark(#1F4033,#E7EFE9);--muted:light-dark(#636466,#A3B3AA);
+--link:light-dark(#007840,#5FC48E);--chipbg:light-dark(#E7F2EA,#1F3A2C);--chipfg:light-dark(#00592F,#BAE64F);
+--deep:#1F4033;--deep2:light-dark(#1F4033,#0A1712);--verde:#007840;--lima:#BAE64F;--danger:#D13D29;--warn:#C98A0B;
+--font:"Red Hat Display",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+--mono:"Red Hat Mono",ui-monospace,"Cascadia Mono",Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--link)}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:1120px;margin-inline:auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+.hero{background:var(--deep2);color:#fff;padding-block:48px 0}
+.hero h1{font-size:clamp(48px,8vw,92px);font-weight:900;letter-spacing:-.03em}
+.hero h1 span{color:var(--lima)}
+.lede{font-size:clamp(18px,2.2vw,22px);color:#C9D6CF;max-width:46ch;margin-top:14px;font-weight:500}
+.lede b{color:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:20px;margin-top:32px;align-items:end}
+.screen{border-radius:14px 14px 0 0;overflow:hidden;border:6px solid #0B0A1A;border-bottom:0;box-shadow:0 -6px 40px rgba(186,230,79,.18)}
+.facts{display:grid;gap:1px;background:rgba(255,255,255,.12);border-radius:12px;overflow:hidden;margin-bottom:24px}
+.fact{background:var(--deep2);padding:14px 18px}
+.fact b{display:block;font-size:30px;font-weight:900;color:var(--lima);line-height:1.1}
+.fact span{font-size:14px;color:#C9D6CF}
+.friso{height:10px;background:var(--lima)}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:10px;scrollbar-width:thin}
+nav.toc a{flex:none;font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:999px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--chipbg);color:var(--chipfg);outline:none}
+section{padding-block:56px 8px}
+.head{max-width:760px;margin-bottom:26px;display:grid;gap:10px}
+.head h2{font-size:clamp(28px,4vw,40px);font-weight:800}
+.head p{color:var(--muted);font-size:17px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px}
+.card h3{font-size:19px;font-weight:700;margin-bottom:8px}
+.card p,.card li{color:var(--muted);font-size:15.5px}
+.card ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.chip{display:inline-block;font-size:12px;font-weight:700;background:var(--chipbg);color:var(--chipfg);padding:3px 10px;border-radius:999px}
+.chip.lima{background:var(--lima);color:var(--deep)}
+.chip.red{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)}
+.verdict{background:var(--deep);color:#fff;border-radius:12px;padding:26px;display:grid;gap:12px}
+.verdict h3{font-size:26px;font-weight:900}
+.verdict h3 em{font-style:normal;color:var(--lima)}
+.verdict p{color:#D3DED8}
+.pipe{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.st{flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;position:relative}
+.st b{display:block;font-size:16px}
+.st span{font-size:14px;color:var(--muted)}
+.st small{display:block;font-family:var(--mono);font-size:13px;color:var(--link);margin-top:6px}
+.st.key{background:var(--deep);border-color:var(--deep);color:#fff}
+.st.key span{color:#C9D6CF}.st.key small{color:var(--lima)}
+.fig{position:relative;min-height:300px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:var(--font);font-size:14px;fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:4px}
+.cap{font-size:14px;color:var(--muted);margin-top:10px}
+.win{position:relative;height:58px;border-radius:10px;background:var(--surface2);margin-top:8px}
+.win div{position:absolute;top:0;bottom:0;border-radius:8px}
+.axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+dl.voc{margin:0;display:grid;gap:0}
+dl.voc div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+dl.voc div:last-child{border-bottom:0}
+dl.voc dt{font-weight:800}
+dl.voc dd{margin:0;color:var(--muted);font-size:15.5px}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.shot{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shot img{aspect-ratio:16/9;width:100%;object-fit:cover}
+.shot figcaption{padding:12px 16px;font-size:15px;color:var(--muted)}
+.shot figcaption b{color:var(--ink)}
+.scroll{overflow-x:auto}
+.tbl{border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:700;background:var(--surface2)}
+tr:last-child td{border-bottom:0}
+td{color:var(--muted)}
+td b{color:var(--ink)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s}
+.step{border-top:4px solid var(--lima)}
+pre{margin:0;background:#0F1F18;color:#E7EFE9;border-radius:12px;padding:18px;font:14px/1.6 var(--mono);overflow-x:auto}
+.copy{font:600 14px var(--font);min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--lima)}
+footer{background:var(--deep2);color:#C9D6CF;margin-top:64px;padding-block:32px;font-size:15px}
+footer b{color:#fff}
+@media(max-width:900px){.g4,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:780px){.stage{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr));order:-1;margin-bottom:0}}
+@media(max-width:600px){.g2,.gal,.g4,.steps{grid-template-columns:minmax(0,1fr)}dl.voc div{grid-template-columns:minmax(0,1fr);gap:2px}
+table{font-size:13px}th,td{padding:6px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 10px}.stack td::before{content:attr(data-l);font-weight:700;color:var(--ink)}}
+@media print{
+@page{size:A4;margin:12mm 13mm 14mm}
+:root,:root[data-theme=dark]{color-scheme:light}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{background:#fff;font-size:10.5pt;line-height:1.5}
+.wrap{max-width:none;padding-inline:0}
+nav.toc,.copy{display:none!important}
+.hero{padding-block:22px 0;border-radius:10px 10px 0 0;padding-inline:20px}
+.hero .wrap{padding-inline:0}
+.hero h1{font-size:54px}
+.lede{font-size:15px;max-width:60ch}
+.stage{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px}
+.facts{order:0;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 18px}
+.fact b{font-size:24px}.fact span{font-size:12px}
+.screen{border-radius:10px 10px 0 0}
+.friso{height:6px}
+section{padding-block:22px 0}
+.head{margin-bottom:12px;gap:6px;max-width:none}
+.head h2{font-size:24px}
+.head p,.card p,.card li,dl.voc dd,td{font-size:10pt}
+.card{padding:13px 15px}
+.card h3{font-size:14px;margin-bottom:4px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.g2,.gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g4,.steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.verdict{padding:16px}.verdict h3{font-size:19px}
+.pipe{gap:8px}.st{padding:10px 12px;flex-basis:30%}
+.fig{min-height:250px}
+dl.voc div{grid-template-columns:110px minmax(0,1fr);padding:6px 0}
+.shot figcaption{padding:8px 12px;font-size:9.5pt}
+.card,.shot,.fig,.verdict,.st,.win,tr,pre,dl.voc div{break-inside:avoid}
+.head,h2,h3{break-after:avoid}
+#instrumentos,#golpe{break-before:page}
+th,td{padding:5px 10px}
+pre{font-size:9.5pt;white-space:pre-wrap}
+footer{margin-top:24px;padding:14px 20px;border-radius:10px;font-size:9.5pt}
+a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>Toca<span>AR</span></h1>
+    <p class="lede">Um professor de música que mora na sua webcam. O app <b>desenha o instrumento sobre a sua imagem</b>, rastreia 21 pontos de cada mão e ensina ritmo e melodia com guia visual, correção na hora e progressão por fases.</p>
+    <div class="stage">
+      <div class="screen"><img src="img/04_bongo_aula.webp" alt="Tela do TocaAR: aula de bongô com anéis de aproximação, mão-guia fantasma e julgamento PERFEITO" width="1280" height="720"></div>
+      <div class="facts">
+        <div class="fact"><b>5</b><span>instrumentos: bongô, bateria, piano, kalimba e teremim</span></div>
+        <div class="fact"><b>22</b><span>exercícios em progressão, do pulso à melodia</span></div>
+        <div class="fact"><b>±55 ms</b><span>janela do PERFEITO, como nos jogos de ritmo</span></div>
+        <div class="fact"><b>0</b><span>hardware extra: só webcam e Python</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="friso"></div>
+</header>
+
+<nav class="toc" aria-label="Seções"><div class="wrap">
+  <a href="#ideia">A ideia</a><a href="#validacao">Validação</a><a href="#como">Como funciona</a><a href="#golpe">Detectar um golpe</a><a href="#pedagogia">Como ensina</a><a href="#teoria">Teoria musical</a><a href="#instrumentos">Instrumentos</a><a href="#exercicios">Exercícios</a><a href="#limites">Limites</a><a href="#proximos">Próximos passos</a><a href="#rodar">Rodar</a>
+</div></nav>
+
+<main class="wrap">
+<section id="ideia">
+  <div class="head"><h2>A ideia: tocar no ar e aprender de verdade</h2>
+  <p>A maioria das brincadeiras de “instrumento virtual” só toca um som quando a mão passa por uma área. O TocaAR é feito para ensinar: ele sabe qual nota vem agora, com qual mão, com que força e em que momento.</p></div>
+  <div class="g3">
+    <div class="card"><span class="chip">Para quem</span><h3 style="margin-top:10px">Quem nunca tocou</h3><p>Crianças, escolas, oficinas e adultos curiosos que querem sentir o ritmo antes de comprar um instrumento.</p></div>
+    <div class="card"><span class="chip">O que entrega</span><h3 style="margin-top:10px">Ritmo e coordenação</h3><p>Pulso, subdivisão, alternância de mãos, acentos, leitura de padrões, primeiras melodias e afinação.</p></div>
+    <div class="card"><span class="chip">Por que agora</span><h3 style="margin-top:10px">Rastreamento grátis</h3><p>O MediaPipe localiza 21 pontos por mão em tempo real numa CPU comum. Basta um notebook com webcam, sem óculos de RV.</p></div>
+  </div>
+</section>
+
+<section id="validacao">
+  <div class="head"><h2>Validação: a ideia se sustenta, com um foco claro</h2>
+  <p>Ensinar música com feedback visual e “notas que caem” já é um formato comprovado (Synthesia, Yousician, Melodics). Na realidade virtual, apps como Paradiddle e PianoVision já usam rastreamento de mãos para bateria e piano. O TocaAR leva essa experiência para qualquer webcam e acrescenta o papel de professor.</p></div>
+  <div class="g2">
+    <div class="card"><h3>Pontos fortes</h3><ul>
+      <li><b>Barreira de entrada mínima:</b> sem instrumento, sem óculos, sem cadastro.</li>
+      <li><b>Instrução clara:</b> “bata aqui, agora, com a direita” é visual e imediata.</li>
+      <li><b>Gamificação que ensina:</b> estrelas, combo e desbloqueio puxam a repetição, que é o que treina o ritmo.</li>
+      <li><b>Diagnóstico objetivo:</b> o app mede adiantado/atrasado em milissegundos, algo que o aluno sozinho não percebe.</li>
+      <li><b>Espaço local:</b> instrumentos e ritmos brasileiros ainda são pouco explorados nesse formato.</li>
+    </ul></div>
+    <div class="card"><h3>Riscos e como o app responde</h3><ul>
+      <li><b>Latência</b> (câmera de 30 fps + processamento): calibração que mede e compensa o atraso.</li>
+      <li><b>Falsos positivos</b> (mão só passando): detector de golpe por velocidade e rearme, não por área.</li>
+      <li><b>Sem toque físico:</b> feedback forte de som, brilho e partículas no impacto.</li>
+      <li><b>Cansaço dos braços:</b> sessões curtas de 2 a 4 compassos, com pausa.</li>
+      <li><b>Luz e oclusão:</b> filtro One Euro e zonas com margem de tolerância.</li>
+    </ul></div>
+  </div>
+  <div class="verdict" style="margin-top:16px">
+    <h3>Veredito: <em>viável</em> como iniciação musical e treino de ritmo</h3>
+    <p>O produto é forte como porta de entrada (escolas, eventos, aulas de musicalização) e como treino de ritmo e coordenação. Ele não substitui o instrumento físico para técnica avançada, e o app assume isso abertamente. Bongô e pads de bateria são o melhor começo: o gesto é simples, o feedback é imediato e a correção é objetiva.</p>
+  </div>
+</section>
+
+<section id="como">
+  <div class="head"><h2>Como funciona: da câmera ao professor em ~50 ms</h2>
+  <p>Câmera e MediaPipe rodam numa thread; a interface roda em outra. Cada quadro guarda o instante da captura, e é esse instante que conta para o ritmo, não a hora em que a tela foi desenhada.</p></div>
+  <div class="pipe">
+    <div class="st"><b>Webcam</b><span>imagem espelhada, como num espelho</span><small>OpenCV · 30 fps</small></div>
+    <div class="st"><b>Mãos</b><span>21 pontos por mão, esquerda e direita</span><small>MediaPipe · ~15–22 ms</small></div>
+    <div class="st"><b>Suavização</b><span>tira o tremor sem atrasar o golpe</span><small>filtro One Euro</small></div>
+    <div class="st key"><b>Detector de golpe</b><span>pico de velocidade + freada</span><small>gestures.py</small></div>
+    <div class="st"><b>Som</b><span>síntese própria, sem arquivos</span><small>NumPy + sounddevice</small></div>
+    <div class="st key"><b>Juiz e professor</b><span>tempo, zona, mão, força</span><small>scoring.py</small></div>
+  </div>
+  <p class="cap">Truque de realidade aumentada: depois de desenhar o tambor, o app recorta as suas mãos da câmera (máscara feita com os 21 pontos) e as cola por cima. Assim a mão aparece na frente do instrumento.</p>
+</section>
+
+<section id="golpe">
+  <div class="head"><h2>Um golpe é uma freada, não uma passagem</h2>
+  <p>O detector acompanha a velocidade vertical do “ponto de batida” (entre a palma e as pontas dos dedos), medida em tamanhos de mão por segundo. Assim o gesto vale igual perto ou longe da câmera. Só conta como golpe quando a mão desce rápido e freia de repente.</p></div>
+  <div class="fig" id="vfig" role="img" aria-label="Gráfico da velocidade da mão ao longo do tempo com três golpes detectados e um movimento lento ignorado"><svg id="vsvg"></svg></div>
+  <div class="g3" style="margin-top:16px">
+    <div class="card"><h3>1 · Aceleração</h3><p>A velocidade para baixo passa do limiar (3,4 mãos/s). O detector entra em “golpe em curso” e guarda o pico.</p></div>
+    <div class="card"><h3>2 · Impacto</h3><p>Quando a velocidade cai abaixo de 45% do pico, é o impacto. O pico vira a <b>intensidade</b>, que define o volume e avalia os acentos.</p></div>
+    <div class="card"><h3>3 · Rearme</h3><p>Um novo golpe só vale depois que a mão sobe (ou fica parada). Isso evita repetições automáticas e mão “arrastando” pela zona.</p></div>
+  </div>
+  <p class="cap">Piano e kalimba usam a velocidade da ponta do dedo <i>em relação à própria articulação</i>: o dedo que abaixa toca a nota, e a mão inteira descendo não vira um acorde acidental.</p>
+</section>
+
+<section id="pedagogia">
+  <div class="head"><h2>Como ensina: quatro camadas em cada exercício</h2></div>
+  <div class="steps">
+    <div class="card step"><h3>Guia visual</h3><p>Anéis que se fecham sobre a zona no tempo exato, mão-guia fantasma e cores fixas: <b>ciano = esquerda</b>, <b>magenta = direita</b>.</p></div>
+    <div class="card step"><h3>Feedback imediato</h3><p>PERFEITO, ÓTIMO, BOM ou FALHA na hora, com o desvio em ms (“−40 ms”).</p></div>
+    <div class="card step"><h3>Correção</h3><p>“Use a mão esquerda!”, “Acento: bata mais forte!”, “Era HEMBRA”. No fim, o diagnóstico mostra a tendência e a regularidade.</p></div>
+    <div class="card step"><h3>Progressão</h3><p>Uma estrela libera o próximo exercício. No modo Jogo, cada volta acelera 6 BPM.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Janelas de julgamento</h3>
+    <p>Diferença entre o golpe e o tempo certo. A mão trocada rebaixa uma categoria; acima de ±190 ms a nota conta como perdida.</p>
+    <div class="win" aria-hidden="true">
+      <div style="left:0;right:0;background:color-mix(in srgb,var(--danger) 18%,transparent)"></div>
+      <div style="left:7.9%;right:7.9%;background:#8FD3FF"></div>
+      <div style="left:23.7%;right:23.7%;background:#5CF29A"></div>
+      <div style="left:35.5%;right:35.5%;background:var(--lima)"></div>
+    </div>
+    <div class="axis"><span>−190 ms</span><span>−100</span><span>0</span><span>+100</span><span>+190 ms</span></div>
+    <div class="legend"><span><i style="background:var(--lima)"></i>PERFEITO ±55 ms · 300 pts</span><span><i style="background:#5CF29A"></i>ÓTIMO ±100 ms · 200</span><span><i style="background:#8FD3FF"></i>BOM ±160 ms · 100</span><span><i style="background:color-mix(in srgb,var(--danger) 40%,transparent)"></i>FALHA · 0</span></div>
+  </div>
+</section>
+
+<section id="teoria">
+  <div class="head"><h2>A teoria por trás dos exercícios</h2><p>Cada exercício ensina um conceito. O vocabulário abaixo aparece nas dicas do professor.</p></div>
+  <div class="g2">
+    <div class="card"><h3>Ritmo</h3><dl class="voc">
+      <div><dt>Pulso</dt><dd>A batida regular que você sentiria batendo o pé. Medido em BPM.</dd></div>
+      <div><dt>Compasso</dt><dd>Grupos de 4 tempos; o tempo 1 é o mais forte.</dd></div>
+      <div><dt>Subdivisão</dt><dd>Dividir o tempo: colcheias são 2 por tempo (“1-e-2-e”).</dd></div>
+      <div><dt>Acento</dt><dd>Uma nota mais forte que as outras. No app, força vem da velocidade.</dd></div>
+      <div><dt>Backbeat</dt><dd>Caixa nos tempos 2 e 4: a base do pop e do rock.</dd></div>
+      <div><dt>Martillo</dt><dd>“Martelinho” contínuo do bongô na salsa; o grave abre no tempo 4.</dd></div>
+    </dl></div>
+    <div class="card"><h3>Melodia e afinação</h3><dl class="voc">
+      <div><dt>Escala maior</dt><dd>Dó-Ré-Mi-Fá-Sol-Lá-Si: tom, tom, semitom, tom, tom, tom, semitom.</dd></div>
+      <div><dt>Pentatônica</dt><dd>5 notas (Dó Ré Mi Sol Lá), sem semitons: quase impossível soar mal.</dd></div>
+      <div><dt>Acorde</dt><dd>Notas ao mesmo tempo. Dó maior = Dó + Mi + Sol.</dd></div>
+      <div><dt>Semitom</dt><dd>Menor passo do piano. Cada semitom multiplica a frequência por 2^(1/12).</dd></div>
+      <div><dt>Cents</dt><dd>1/100 de semitom. No teremim, ±50 cents é “afinado”.</dd></div>
+      <div><dt>Frequência</dt><dd><code>f = 440 · 2^((n − 69)/12)</code>, com Lá4 = 440 Hz (n é o número MIDI).</dd></div>
+    </dl></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>O som também é teoria</h3>
+    <p>Nenhum som é gravado: todos são sintetizados. A pele de tambor é uma senoide cuja altura cai rápido, com um ruído curto de ataque. A lâmina da kalimba tem um modo vibratório inarmônico (~5,4× a fundamental) que some em milissegundos e dá o “plim”. A corda do piano é levemente inarmônica, e os harmônicos agudos morrem antes dos graves. O teremim é um oscilador contínuo com portamento e vibrato de 5,5 Hz.</p></div>
+</section>
+
+<section id="instrumentos">
+  <div class="head"><h2>Os instrumentos e os modos</h2><p>Capturas reais do app. O robô de demonstração tocou sozinho para gerar as imagens.</p></div>
+  <div class="gal">
+    <figure class="shot"><img src="img/05_bateria_jogo.webp" alt="Bateria em modo Jogo com notas caindo até os pads" width="1280" height="720"><figcaption><b>Bateria · Jogo.</b> As notas caem até os pads, com combo x1–x4 e barra de energia.</figcaption></figure>
+    <figure class="shot"><img src="img/07_piano_aula.webp" alt="Piano de duas oitavas com nota caindo sobre a tecla Dó" width="1280" height="720"><figcaption><b>Piano · Aula.</b> Duas oitavas com nomes em português. O dedo que abaixa toca a nota.</figcaption></figure>
+    <figure class="shot"><img src="img/08_kalimba_aula.webp" alt="Kalimba com lâminas metálicas e notas descendo pelas lâminas" width="1280" height="720"><figcaption><b>Kalimba · Frei João.</b> Graves no centro, alternando os lados, como na kalimba real.</figcaption></figure>
+    <figure class="shot"><img src="img/09_teremim_aula.webp" alt="Teremim com régua de notas, alvo de afinação e barra de volume" width="1280" height="720"><figcaption><b>Teremim · Afinação.</b> O indicador direito controla a altura e a mão esquerda, o volume. O app mostra o desvio em cents.</figcaption></figure>
+    <figure class="shot"><img src="img/02_hub_bongo.webp" alt="Tela de seleção de modo e exercícios do bongô" width="1280" height="720"><figcaption><b>Escolha por apontar.</b> Aponte o indicador e segure 1 s, sem tocar no teclado.</figcaption></figure>
+    <figure class="shot"><img src="img/10_resultado.webp" alt="Tela de resultado com três estrelas, precisão e diagnóstico do professor" width="1280" height="720"><figcaption><b>Resultado.</b> Estrelas, distribuição dos acertos e o diagnóstico do professor.</figcaption></figure>
+  </div>
+  <div class="g4" style="margin-top:16px">
+    <div class="card"><span class="chip lima">Aula</span><p style="margin-top:8px">Contagem de 2 compassos, metrônomo, anéis, mão-guia e dicas.</p></div>
+    <div class="card"><span class="chip">Demonstração</span><p style="margin-top:8px">O app toca primeiro, e logo depois começa a sua vez.</p></div>
+    <div class="card"><span class="chip red">Jogo</span><p style="margin-top:8px">Até 8 voltas, +6 BPM a cada uma, energia e recorde.</p></div>
+    <div class="card"><span class="chip">Livre</span><p style="margin-top:8px">Sem regras, com medidor de força e metrônomo opcional.</p></div>
+  </div>
+</section>
+
+<section id="exercicios">
+  <div class="head"><h2>22 exercícios, do pulso à melodia</h2><p>As melodias são de domínio público. Criar um exercício novo leva uma linha: <code>"M@D! M@E H@D -"</code> (zona@mão, ! = acento, - = pausa).</p></div>
+  <div class="tbl scroll"><table class="stack"><thead><tr><th>Instrumento</th><th>Exercício</th><th>O que ensina</th><th>BPM</th></tr></thead><tbody id="ex"></tbody></table></div>
+</section>
+
+<section id="limites">
+  <div class="head"><h2>Limites honestos</h2><p>Sem contato físico, a câmera não vê tudo. Dizer isso com clareza aumenta a confiança no produto.</p></div>
+  <div class="g2">
+    <div class="card"><h3>O app avalia bem</h3><ul><li>Tempo e regularidade (em ms)</li><li>Sequência, zona e mão correta</li><li>Dinâmica aproximada (velocidade do golpe)</li><li>Memória de padrões e melodias</li><li>Afinação contínua (teremim)</li></ul></div>
+    <div class="card"><h3>O app não substitui</h3><ul><li>Postura dos dedos e uso do punho</li><li>Tensão muscular e rebote real da pele</li><li>Timbres de técnica (tapa, abafado, slap)</li><li>O ouvido e o olhar de um professor</li><li>A sensação de tocar um instrumento real</li></ul></div>
+  </div>
+</section>
+
+<section id="proximos">
+  <div class="head"><h2>Próximos passos</h2></div>
+  <div class="g3">
+    <div class="card"><h3>Instrumentos brasileiros</h3><p>Congas, tamborim, pandeiro (bater, abafar, virar), cuíca simplificada e berimbau. Ritmos: samba, baião, ijexá.</p></div>
+    <div class="card"><h3>Saída MIDI</h3><p>Enviar os golpes para uma DAW ou um sintetizador, transformando o app num controlador gestual.</p></div>
+    <div class="card"><h3>Modo duplo</h3><p>Duas pessoas tocando partes diferentes do mesmo groove, cada uma com a sua cor.</p></div>
+    <div class="card"><h3>Versão web</h3><p>MediaPipe também roda no navegador: o mesmo currículo sem instalar nada, ideal para escolas.</p></div>
+    <div class="card"><h3>Mão-guia gravada</h3><p>Gravar professores de verdade e reproduzir o movimento deles como fantasma.</p></div>
+    <div class="card"><h3>Trilhas e turmas</h3><p>Painel do professor com o progresso de cada aluno e trilhas por idade.</p></div>
+  </div>
+</section>
+
+<section id="rodar">
+  <div class="head"><h2>Rodar o protótipo</h2><p>Python 3.10+ com webcam. O modelo de mãos (~7,8 MB) é baixado do repositório oficial do MediaPipe na primeira execução. Sem câmera, as teclas A S D F… tocam as zonas.</p></div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="copy" id="cp" type="button">Copiar comandos</button></div>
+<pre id="cmd">python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python main.py            # --no-camera · --auto · --camera 1</pre>
+</section>
+</main>
+
+<footer><div class="wrap"><b>TocaAR</b>: protótipo em Python com OpenCV, MediaPipe, NumPy e sounddevice. As capturas de tela foram geradas pelo próprio app em modo demonstração.</div></footer>
+
+<script>
+{
+const EX=[
+["Bongô","Primeiro pulso","Sentir o pulso: uma batida por tempo",70],["Bongô","Mãos alternadas","Alternância direita/esquerda",76],["Bongô","Grave e agudo","Diferenciar as duas alturas",78],["Bongô","Acentos","Dinâmica: forte e fraco",80],["Bongô","Colcheias","Subdivisão: duas batidas por tempo",72],["Bongô","Martillo (simplificado)","O padrão-base do bongô na salsa",84],
+["Bateria","Bumbo no tempo","Pulso no bumbo",80],["Bateria","Backbeat","2 e 4 na caixa",84],["Bateria","Chimbal em colcheias","Regularidade da mão direita",80],["Bateria","Rock básico","Coordenação das duas mãos",76],["Bateria","Virada nos tons","Fechar a frase com uma virada",80],
+["Piano","Dó, Ré, Mi","Localizar as primeiras notas",66],["Piano","Escala de Dó maior","A escala mais importante",72],["Piano","Brilha, brilha estrelinha","Primeira melodia completa",76],["Piano","Ode à Alegria","Graus conjuntos e ritmo pontuado",80],["Piano","Acorde de Dó","Notas simultâneas",60],
+["Kalimba","Pentatônica","Escala de 5 notas",70],["Kalimba","Frei João","Cânone tradicional",80],["Kalimba","A ovelhinha","Repetição de notas e ritmo",84],
+["Teremim","Encontre a nota","Sustentar uma altura",60],["Teremim","Escala no ar","Afinação passo a passo",70],["Teremim","Saltos","Intervalos grandes com precisão",66]];
+document.getElementById("ex").innerHTML=EX.map(r=>`<tr><td data-l="Instrumento">${r[0]}</td><td data-l="Exercício"><b>${r[1]}</b></td><td data-l="Ensina">${r[2]}</td><td class="n" data-l="BPM">${r[3]}</td></tr>`).join("");
+
+const s=document.getElementById("vsvg");
+const v=t=>{let y=0;for(const c of [0.9,2.0,3.1]){const d=t-c;y+=d<0?7.5*Math.exp(-((d/0.07)**2)):7.5*Math.exp(-((d/0.035)**2))-1.6*Math.exp(-(((d-0.18)/0.09)**2))}
+  y+=1.9*Math.exp(-(((t-4.25)/0.35)**2));return y};
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight,m={l:W<520?34:52,r:W<520?12:24,t:24,b:40};
+  const x=t=>m.l+(t/5)*(W-m.l-m.r),y=val=>m.t+(1-(val+2)/10)*(H-m.t-m.b);
+  let p="";for(let i=0;i<=500;i++){const t=i/100;p+=(i?"L":"M")+x(t).toFixed(1)+","+y(v(t)).toFixed(1)}
+  const th=y(3.4),z=y(0);
+  const hits=[0.9,2.0,3.1].map(c=>{let t=c;while(v(t)>0.45*v(c))t+=0.002;return t});
+  const ticks=[0,1,2,3,4,5].filter((_,i)=>W>=520||i%2==0);
+  s.innerHTML=`
+  <rect x="${x(3.85)}" y="${m.t}" width="${x(4.65)-x(3.85)}" height="${H-m.t-m.b}" fill="var(--surface2)"/>
+  <line x1="${m.l}" x2="${W-m.r}" y1="${z}" y2="${z}" stroke="var(--line)" stroke-width="1.5"/>
+  ${ticks.map(t=>`<text x="${x(t)}" y="${H-14}" text-anchor="middle">${t} s</text>`).join("")}
+  <text x="${m.l-8}" y="${y(7.5)}" text-anchor="end">7,5</text><text x="${m.l-8}" y="${z+5}" text-anchor="end">0</text>
+  <line x1="${m.l}" x2="${W-m.r}" y1="${th}" y2="${th}" stroke="var(--danger)" stroke-width="2" stroke-dasharray="6 6"/>
+  <text x="${x(1.18)}" y="${th-8}" style="fill:var(--danger)">${W<520?"limiar":"limiar 3,4 mãos/s"}</text>
+  <text x="${x(4.25)}" y="${m.t+18}" text-anchor="middle">${W<520?"ignorado":"mão só passando: ignorado"}</text>
+  <path d="${p}" fill="none" stroke="var(--link)" stroke-width="3" stroke-linejoin="round"/>
+  ${hits.map((t,i)=>`<circle cx="${x(t)}" cy="${y(v(t))}" r="8" fill="var(--lima)" stroke="var(--deep)" stroke-width="2.5"/>${i==1?`<text x="${x(t)+14}" y="${y(v(t))+5}" style="fill:var(--ink);font-weight:700">impacto</text>`:""}`).join("")}
+  <text x="${m.l+6}" y="${m.t+4}" style="fill:var(--ink);font-weight:700">velocidade para baixo</text>`;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+document.getElementById("cp").addEventListener("click",async e=>{
+  try{await navigator.clipboard.writeText(document.getElementById("cmd").textContent);e.target.textContent="Copiado"}
+  catch(_){e.target.textContent="Selecione e copie"}
+  setTimeout(()=>e.target.textContent="Copiar comandos",1800)});
+}
+</script>
+</body>
+</html>

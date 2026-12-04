@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TocaAR · instrumento virtual guiado</title>
+<meta name="description" content="Aprenda ritmo e melodia tocando no ar, de frente para a webcam. Bongô, bateria, piano, kalimba e teremim com professor virtual.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700;800&display=swap">
+<style>
+  html,body{margin:0;height:100%;background:#07060F;color:#F4F1FF;font-family:Barlow,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+  #stage{position:fixed;inset:0;display:grid;place-items:center}
+  canvas{display:block;background:#0B0A1A;touch-action:none;box-shadow:0 0 80px rgba(139,92,246,.18)}
+  #start{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#221F42 0%,#0B0A1A 60%,#07060F 100%);z-index:2;padding:20px}
+  .box{max-width:620px;text-align:center}
+  h1{font-size:clamp(56px,10vw,96px);margin:0;font-weight:800;letter-spacing:-.02em;line-height:1}
+  h1 span{background:linear-gradient(90deg,#29D3FF,#FF3D9A);-webkit-background-clip:text;background-clip:text;color:transparent}
+  p{color:#A9A3D1;font-size:18px;line-height:1.5;margin:14px 0}
+  .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px}
+  button{font:700 18px Barlow,system-ui,sans-serif;min-height:52px;padding:0 26px;border-radius:14px;border:2px solid #3A3666;background:#17152E;color:#F4F1FF;cursor:pointer}
+  button.main{border-color:#5CF29A;background:#1D3A2E}
+  button:hover,button:focus-visible{border-color:#29D3FF;outline:none}
+  #status{min-height:26px;color:#FFC247;font-weight:700;margin-top:18px}
+  .small{font-size:14px;color:#7E78A8;margin-top:22px}
+  .legend{display:flex;gap:18px;justify-content:center;font-size:15px;color:#A9A3D1}
+  .legend b{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1280" height="720" aria-label="TocaAR"></canvas></div>
+<div id="start">
+  <div class="box">
+    <h1>Toca<span>AR</span></h1>
+    <p>Fique de frente para a webcam, mostre as duas mãos e toque o instrumento no ar. O professor mostra quando, onde e com qual mão bater, e corrige na hora.</p>
+    <div class="legend"><span><b style="background:#29D3FF"></b>mão esquerda</span><span><b style="background:#FF3D9A"></b>mão direita</span></div>
+    <div class="btns">
+      <button class="main" id="go-cam" type="button">Começar com a câmera</button>
+      <button id="go-nocam" type="button">Sem câmera (toque/teclado)</button>
+    </div>
+    <div id="status" role="status"></div>
+    <p class="small">O vídeo é processado no seu próprio aparelho e não é enviado para nenhum servidor. Use Chrome ou Edge e boa iluminação de frente. F11 deixa em tela cheia.</p>
+  </div>
+</div>
+<script type="module">
+  import { App } from "./js/app.js";
+  const canvas = document.getElementById("c"), start = document.getElementById("start"), status = document.getElementById("status");
+  function fit() {
+    const s = Math.min(innerWidth / 1280, innerHeight / 720);
+    canvas.style.width = 1280 * s + "px"; canvas.style.height = 720 * s + "px";
+  }
+  addEventListener("resize", fit); fit();
+  const autoplay = new URLSearchParams(location.search).has("auto");
+  async function go(useCamera) {
+    document.querySelectorAll("#start button").forEach((b) => (b.disabled = true));
+    try {
+      const app = new App(canvas, { autoplay });
+      window.tocaar = app;
+      await app.init({ useCamera, onStatus: (s) => (status.textContent = s) });
+      start.remove();
+    } catch (e) {
+      console.error(e);
+      status.textContent = "Não foi possível iniciar: " + (e && e.message ? e.message : e);
+      document.querySelectorAll("#start button").forEach((b) => (b.disabled = false));
+    }
+  }
+  document.getElementById("go-cam").addEventListener("click", () => go(true));
+  document.getElementById("go-nocam").addEventListener("click", () => go(false));
+  // ?nocam inicia direto sem câmera; ?scene=bongo:5:aula abre uma prática (demonstrações/testes)
+  const qs = new URLSearchParams(location.search);
+  if (qs.has("nocam")) go(false).then(async () => {
+    const sc = qs.get("scene"); if (!sc) return;
+    const [key, idx, mode] = sc.split(":");
+    const S = await import("./js/scenes.js"), L = await import("./js/lessons.js"), app = window.tocaar;
+    if (mode === "hub") app.push(new S.HubScene(app, key));
+    else app.push(new S.PlayScene(app, key, mode === "livre" ? null : L.forInstrument(key)[+idx || 0], mode || "aula"));
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+models/*.task
+
+# configuracoes locais do Claude Code
+.claude/
